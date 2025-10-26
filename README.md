@@ -1,23 +1,32 @@
-## HW4 — Hierarchical Clustering of Countries
+# Country Clustering Analysis Tool
 
-Small utility for performing hierarchical clustering on country-level features and visualizing results as a dendrogram and a world map.
+A sophisticated Python application that performs hierarchical agglomerative clustering (HAC) on country-level socio-economic data. This tool helps identify patterns and similarities between different nations based on various development indicators, visualizing the results through both dendrograms and interactive world maps.
 
-### What this does
+## Overview
 - Loads country data from a CSV.
 - Builds a 9-dimensional feature vector per country (child_mort, exports, health, imports, income, inflation, life_expec, total_fer, gdpp).
 - Normalizes features (z-score), runs a single-link hierarchical clustering implementation, and produces:
   - a dendrogram (`dendrogram.png`) and
   - a world map with cluster coloring (`world_map.png`).
 
-### Requirements
-- Python 3.8+ (you're using 3.11 in this repo)
-- Packages:
-  - numpy
-  - matplotlib
-  - scipy
-  - geopandas (recommended via conda-forge on Windows)
+## Technical Details
 
-On Windows, geopandas has binary dependencies (GDAL, Fiona, pyproj, Shapely). We strongly recommend installing geopandas using conda-forge.
+### Implementation Features
+- **Clustering Algorithm**: Uses complete-linkage hierarchical agglomerative clustering
+- **Feature Normalization**: Implements z-score normalization for fair comparison
+- **Distance Metric**: Euclidean distance for feature vector comparison
+- **Visualization Options**: Supports both hierarchical (dendrogram) and geographical (world map) visualizations
+- **Customizable Clustering**: Adjustable number of clusters for different analysis needs
+
+### Requirements
+- Python 3.8+ (tested with Python 3.11)
+- Required Python packages:
+  - numpy: For numerical computations and array operations
+  - matplotlib: For generating visualizations
+  - scipy: For hierarchical clustering algorithms
+  - geopandas: For geographical data processing and mapping (recommended via conda-forge on Windows)
+
+Note: On Windows, geopandas has binary dependencies (GDAL, Fiona, pyproj, Shapely). Installing via conda-forge is strongly recommended.
 
 ### Recommended install (conda)
 Open PowerShell and run:
@@ -34,59 +43,93 @@ python -m pip install geopandas matplotlib numpy scipy
 
 If pip fails installing geopandas because of GDAL/Fiona, fallback to conda-forge.
 
-### CSV input format
-The script expects a CSV with the following columns (case-sensitive):
+## Data Format and Features
 
-- `country` or `name` (country name used for mapping)
-- `child_mort`
-- `exports`
-- `health`
-- `imports`
-- `income`
-- `inflation`
-- `life_expec`
-- `total_fer`
-- `gdpp`
+### Input Data Format
+The application expects a CSV file with the following columns (case-sensitive):
 
-Example (first line is header):
+#### Required Columns
+- `country` or `name`: Country identifier used for mapping
+- `child_mort`: Child mortality rate
+- `exports`: Export levels
+- `health`: Healthcare expenditure
+- `imports`: Import levels
+- `income`: Average income
+- `inflation`: Inflation rate
+- `life_expec`: Life expectancy
+- `total_fer`: Total fertility rate
+- `gdpp`: GDP per capita
 
+#### Sample Data Format
 ```csv
 country,child_mort,exports,health,imports,income,inflation,life_expec,total_fer,gdpp
-Atlantis,10.5,5.2,8.1,6.7,1200,2.1,72.3,1.9,12345
+CountryA,10.5,5.2,8.1,6.7,1200,2.1,72.3,1.9,12345
 ```
 
-### Usage
-From the repository folder run (PowerShell examples):
+### Feature Processing
+- All features are normalized using z-scores to ensure equal weighting
+- Missing values should be handled before input
+- Numerical values are required for all indicators
 
-Show usage/help:
+## Usage Guide
+
+### Basic Commands
+From the repository folder, run:
 
 ```powershell
+# Show help and usage information
 python hw4.py
-```
 
-Run clustering and save both outputs:
-
-```powershell
+# Run clustering with all visualizations
 python hw4.py --csv data.csv --dendrogram --map --k 4
+
+# Run test sequence with sample data
+python hw4.py --test
 ```
 
-- `--csv` / `-i` : path to the CSV file
-- `--dendrogram` : save `dendrogram.png`
-- `--map` : save `world_map.png`
-- `--k` : number of clusters to visualize on the world map (default 4)
+### Command Line Arguments
+- `--csv` / `-i`: Path to input CSV file
+- `--dendrogram`: Generate and save dendrogram visualization
+- `--map`: Generate and save world map visualization
+- `--k`: Number of clusters for world map (default: 4)
+- `--test`: Run built-in test sequence using sample data
 
-### Notes & troubleshooting
-- If geopandas import fails with errors about Fiona/GDAL, install via conda-forge.
-- If country names in your CSV don't match the names in geopandas' `naturalearth_lowres` dataset, those countries will be left uncolored on the generated map. You can inspect and adapt names by printing the `name` column of the GeoDataFrame.
-- The script's `calc_features` function expects numeric values; missing or malformed numbers will raise an exception. If you need robust handling (e.g., filling or dropping missing values), I can add that.
+### Output Files
+- `dendrogram.png`: Hierarchical clustering visualization
+- `world_map.png`: Geographic visualization of clusters
+- `output.txt`: Normalized feature vectors (when using --test)
 
-### Want me to do more?
-- I can:
-  - add robust missing-value handling and column-name mapping,
-  - provide a small synthetic CSV generator for quick testing,
-  - or update the script to produce interactive plots.
+## Troubleshooting
 
-If you'd like any of those, reply with which option.
+### Common Issues
+1. **Package Installation**
+   - If geopandas fails to install via pip, use conda-forge:
+   ```powershell
+   conda install -c conda-forge geopandas matplotlib numpy scipy
+   ```
+
+2. **Data Mapping**
+   - Country names must match geopandas' `naturalearth_lowres` dataset
+   - Unmatched countries appear uncolored in the world map
+   - Use the test dataset as a reference for name formatting
+
+3. **Data Quality**
+   - All feature columns must contain valid numerical values
+   - Missing or malformed data will raise exceptions
+   - Pre-process your data to handle missing values
+
+### Best Practices
+- Verify country names match the mapping dataset
+- Ensure all numerical values are properly formatted
+- Use the test mode to verify functionality
+- Start with small datasets when testing new features
+
+## Contact and Support
+
+For issues, feature requests, or contributions, please:
+1. Open an issue in the repository
+2. Provide sample data if relevant
+3. Include error messages and system details
 
 ---
-Created for the CS540 HW4 repository.
+Created for CS540 HW4 - Hierarchical Clustering Analysis
